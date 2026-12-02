@@ -1,0 +1,7 @@
+.DS_Store
+node_modules/
+
+# Test videos (make them with test/make-fixtures.sh) and test output
+test/*.mp4
+test/*.gif
+test/*.png

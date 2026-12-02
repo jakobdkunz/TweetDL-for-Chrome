@@ -1,0 +1,83 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; background: #fff; font: 15px/1.35 -apple-system, system-ui, sans-serif; color: #0f1419; }
+  header { position: sticky; top: 0; height: 53px; background: rgba(255,255,255,.85); backdrop-filter: blur(12px);
+           border-bottom: 1px solid #eff3f4; display: flex; align-items: center; padding: 0 16px; font-weight: 700; font-size: 20px; z-index: 2; }
+  main { width: 600px; margin: 0 auto; border-left: 1px solid #eff3f4; border-right: 1px solid #eff3f4; min-height: 200vh; }
+  .parent { height: 140px; padding: 12px 16px; color: #536471; border-bottom: 1px solid #eff3f4; }
+  article { padding: 12px 16px; }
+  .head { display: flex; gap: 8px; align-items: center; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #f91880, #7856ff); }
+  .text { font-size: 17px; margin-top: 12px; }
+  .media { margin-top: 12px; border: 1px solid #cfd9de; border-radius: 16px; overflow: hidden; position: relative; }
+  .ratio { padding-bottom: 56.25%; }
+  .player { position: absolute; inset: 0; }
+  video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .badge { position: absolute; left: 12px; bottom: 12px; background: rgba(0,0,0,.77); color: #fff; font-weight: 700; font-size: 13px; padding: 0 4px; border-radius: 4px; }
+  .meta { margin-top: 16px; color: #536471; }
+  .meta a { color: inherit; text-decoration: none; }
+  .actions { border-top: 1px solid #eff3f4; margin-top: 12px; padding-top: 12px; color: #536471; display: flex; justify-content: space-around; }
+  #layers [role=menu] { position: fixed; background: #fff; border-radius: 12px; box-shadow: 0 0 15px rgba(101,119,134,.2); z-index: 5; min-width: 260px; }
+  #layers [role=menuitem] { display: flex; gap: 12px; align-items: center; padding: 12px 16px; font-weight: 700; }
+  #layers svg { width: 18px; height: 18px; }
+  .share { cursor: pointer; }
+  .fab { position: fixed; bottom: 20px; left: calc(50% + 220px); width: 56px; height: 56px; border-radius: 50%; background: #1d9bf0; }
+</style>
+</head>
+<body>
+  <header>Post</header>
+  <main>
+    <div class="parent">replying to a parent tweet up here</div>
+    <article data-testid="tweet" tabindex="-1">
+      <div class="head"><div class="avatar"></div><div><b>Some Person</b><br><span style="color:#536471">@someone</span></div></div>
+      <div class="text">when the build finally passes after 3 hours 🎉 TEXTPLACEHOLDER</div>
+      <div class="media">
+        <div class="ratio"></div>
+        <div class="player" data-testid="videoPlayer">
+          <video autoplay loop muted playsinline src="https://video.twimg.com/tweet_video/test.mp4"></video>
+          <span class="badge">GIF</span>
+        </div>
+      </div>
+      <div class="meta"><a href="/someone/status/1234567890"><time>9:41 PM · Dec 1, 2026</time></a> · <b>12.3K</b> Views</div>
+      <div class="actions"><span>💬 4</span><span>🔁 31</span><span>♥ 802</span><span>🔖</span><span class="share" data-testid="share">⇪</span></div>
+    </article>
+    <div style="padding: 16px; color: #536471">replies…</div>
+  </main>
+  <div class="fab"></div>
+  <div id="layers"></div>
+  <script>
+    // Rough stand-in for X's share dropdown: role=menu in #layers, closes on Escape / outside click.
+    const icon = '<svg viewBox="0 0 24 24"><path d="M3 12h18" stroke="currentColor" stroke-width="2"/></svg>';
+    function closeMenu() { document.getElementById('layers').innerHTML = ''; }
+    document.querySelector('.share').addEventListener('click', (e) => {
+      const r = e.target.getBoundingClientRect();
+      setTimeout(() => {
+        document.getElementById('layers').innerHTML = `<div role="menu" style="top:${r.bottom + 4}px;left:${r.right - 260}px">
+          <div role="menuitem" data-testid="copy">${icon}<span>Copy link</span></div>
+          <div role="menuitem">${icon}<span>Share post via …</span></div>
+          <div role="menuitem">${icon}<span>Send via Direct Message</span></div>
+          <div role="menuitem">${icon}<span>Bookmark to Folder</span></div></div>`;
+        // Like X: open upward if it would run off the bottom of the window.
+        const keep = () => {
+          const m = document.querySelector('#layers [role=menu]');
+          if (m && m.getBoundingClientRect().bottom > innerHeight - 8) m.style.top = `${r.top - 4 - m.offsetHeight}px`;
+        };
+        keep();
+        new MutationObserver(keep).observe(document.getElementById('layers'), { childList: true, subtree: true });
+        setTimeout(() => {
+          const m = document.querySelector('#layers [role=menu]');
+          if (!m) return;
+          for (const i of [...m.querySelectorAll('[role=menuitem]')].filter((i) => !i.hasAttribute('data-tweetgif-item'))) i.remove();
+          m.insertAdjacentHTML('afterbegin', `<div role="menuitem">${icon}<span>Send via Chat</span></div>
+            <div role="menuitem">${icon}<span>Copy link</span></div>
+            <div role="menuitem">${icon}<span>Share post via …</span></div>`);
+        }, 150);
+      }, 30);
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+  </script>
+</body>
+</html>

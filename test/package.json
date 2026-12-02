@@ -1,0 +1,9 @@
+{
+  "name": "tweetdl-tests",
+  "private": true,
+  "description": "End-to-end and encoder tests for TweetDL",
+  "license": "MIT",
+  "dependencies": {
+    "playwright": "1.57"
+  }
+}
