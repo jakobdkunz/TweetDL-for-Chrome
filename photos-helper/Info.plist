@@ -13,7 +13,7 @@
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
-  <string>1.0</string>
+  <string>1.2</string>
   <key>CFBundleVersion</key>
   <string>1</string>
   <key>LSMinimumSystemVersion</key>
@@ -22,6 +22,8 @@
   <true/>
   <key>NSPhotoLibraryAddUsageDescription</key>
   <string>TweetDL adds the GIFs, videos and screenshots you save from X to Photos. It can only add; it can't see or change anything already in your library.</string>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>TweetDL Photos sets the caption of each item it adds to the link of the post it came from.</string>
   <key>NSDownloadsFolderUsageDescription</key>
   <string>TweetDL Photos reads the file you just saved from X so it can add it to Photos, then moves it to the Trash.</string>
 </dict>

@@ -6,8 +6,9 @@ export const abortError = () => new DOMException('Cancelled', 'AbortError');
 export const isAbort = (e) => e && e.name === 'AbortError';
 
 // Download name for a post's file: tweet-<id>[-n].<ext>. The Photos helper only accepts
-// names of this shape (photos-helper/main.swift), so every download goes through here.
-export const tweetFilename = (tweetId, ext, n = 0) => `tweet-${tweetId || Date.now()}${n ? `-${n}` : ''}.${ext}`;
+// names of this shape (photos-helper/main.swift), and reads the post ID back out of them for
+// the caption, so every download goes through here.
+export const tweetFilename = (tweetId, ext, n = 0) => `tweet-${tweetId || `unknown-${Date.now()}`}${n ? `-${n}` : ''}.${ext}`;
 
 // The download item once Chrome is done with it (complete or interrupted), or null if
 // it was removed from the list first.
@@ -41,7 +42,10 @@ export async function photosOutcome(ids) {
     Promise.race([chrome.runtime.sendMessage({ type: 'toPhotos', id }), timeout])));
   const bad = results.find((r) => !r || (!r.skipped && (!r.ok || !r.trashed)));
   if (bad) return { note: (bad && bad.error) || 'Photos step failed. The file is in Downloads.', warn: true };
-  return { note: results.some((r) => r.imported) ? 'Added to Photos' : '', warn: false };
+  if (!results.some((r) => r.imported)) return { note: '', warn: false };
+  // The caption is a nice-to-have: mention it if it didn't work, but the save still succeeded.
+  const uncaptioned = results.find((r) => r.imported && r.captioned === false);
+  return { note: uncaptioned ? `Added to Photos, without the caption: ${uncaptioned.captionError || 'unknown error'}` : 'Added to Photos', warn: false };
 }
 
 // Closes the bitmaps of decoded clips ({ frames: [{ bitmap }] }) and screenshot segments.
